@@ -1,0 +1,104 @@
+@prefix :     <http://example.org/transport#> .
+@prefix rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+
+# =====================================================================
+#  Intelligent Transport Route System - Knowledge Base (kb.ttl)
+#  Only BASE FACTS live here. Everything like "A can reach C" is
+#  derived later by the reasoning engine, it is NOT written here.
+# =====================================================================
+
+# ---------------------------------------------------------------------
+# 1. Schema (concept types + relation types)
+# ---------------------------------------------------------------------
+
+# Concept types (classes)
+:Station          a rdfs:Class ; rdfs:label "Station" .
+:TransportLine    a rdfs:Class ; rdfs:label "Transport line" .
+:TransportMode    a rdfs:Class ; rdfs:label "Transport mode" .
+:Facility         a rdfs:Class ; rdfs:label "Facility" .
+:Connection       a rdfs:Class ; rdfs:label "Connection (one track/road segment between two stations)" .
+:ConnectionStatus a rdfs:Class ; rdfs:label "Connection status" .
+
+# Facility sub-types. Lifts and ramps count as step-free, escalators do not.
+:StepFreeFacility rdfs:subClassOf :Facility ; rdfs:label "Step-free facility" .
+:Lift             rdfs:subClassOf :StepFreeFacility ; rdfs:label "Lift" .
+:Ramp             rdfs:subClassOf :StepFreeFacility ; rdfs:label "Ramp" .
+:Escalator        rdfs:subClassOf :Facility ; rdfs:label "Escalator" .
+:Toilet           rdfs:subClassOf :Facility ; rdfs:label "Toilet" .
+
+# Classes that only the reasoner fills in
+:AccessibleStation  rdfs:subClassOf :Station ; rdfs:label "Accessible station (derived)" .
+:InterchangeStation rdfs:subClassOf :Station ; rdfs:label "Interchange station (derived)" .
+
+# Relation types stored as base facts
+:fromStation a rdf:Property ; rdfs:domain :Connection    ; rdfs:range :Station .
+:toStation   a rdf:Property ; rdfs:domain :Connection    ; rdfs:range :Station .
+:onLine      a rdf:Property ; rdfs:domain :Connection    ; rdfs:range :TransportLine .
+:hasStatus   a rdf:Property ; rdfs:domain :Connection    ; rdfs:range :ConnectionStatus .
+:usesMode    a rdf:Property ; rdfs:domain :TransportLine ; rdfs:range :TransportMode .
+:hasFacility a rdf:Property ; rdfs:domain :Station       ; rdfs:range :Facility .
+
+# Relation types that are derived by rules
+:directLink          a rdf:Property ; rdfs:comment "Derived: an open connection exists between two stations (both directions)." .
+:servedBy            a rdf:Property ; rdfs:comment "Derived: a line stops at this station." .
+:canReach            a rdf:Property ; rdfs:comment "Derived: there is some journey from x to y." .
+:accessibleLink      a rdf:Property ; rdfs:comment "Derived: open link where both ends are step-free." .
+:canReachAccessibly  a rdf:Property ; rdfs:comment "Derived: a fully step-free journey from x to y exists." .
+
+# ---------------------------------------------------------------------
+# 2. Transport modes and lines
+# ---------------------------------------------------------------------
+:Metro a :TransportMode ; rdfs:label "Metro" .
+:Bus   a :TransportMode ; rdfs:label "Bus" .
+:Tram  a :TransportMode ; rdfs:label "Tram" .
+
+:MetroLine1 a :TransportLine ; rdfs:label "Metro Line 1" ; :usesMode :Metro .
+:BusLine2   a :TransportLine ; rdfs:label "Bus Line 2"   ; :usesMode :Bus .
+:TramLine3  a :TransportLine ; rdfs:label "Tram Line 3"  ; :usesMode :Tram .
+
+:Open   a :ConnectionStatus ; rdfs:label "Open" .
+:Closed a :ConnectionStatus ; rdfs:label "Closed" .
+
+# ---------------------------------------------------------------------
+# 3. Stations
+# ---------------------------------------------------------------------
+:StationA a :Station ; rdfs:label "Station A" .
+:StationB a :Station ; rdfs:label "Station B" .
+:StationC a :Station ; rdfs:label "Station C" .
+:StationD a :Station ; rdfs:label "Station D" .
+:StationE a :Station ; rdfs:label "Station E" .
+:StationF a :Station ; rdfs:label "Station F" .
+:StationG a :Station ; rdfs:label "Station G" .
+:StationH a :Station ; rdfs:label "Station H" .
+
+# ---------------------------------------------------------------------
+# 4. Facilities (each facility is its own individual)
+# ---------------------------------------------------------------------
+:Lift_A      a :Lift .       :StationA :hasFacility :Lift_A .
+:Lift_B      a :Lift .       :StationB :hasFacility :Lift_B .
+:Lift_C      a :Lift .       :StationC :hasFacility :Lift_C .
+:Toilet_C    a :Toilet .     :StationC :hasFacility :Toilet_C .
+:Ramp_D      a :Ramp .       :StationD :hasFacility :Ramp_D .
+:Lift_E      a :Lift .       :StationE :hasFacility :Lift_E .
+# Station F has no facilities at all
+:Escalator_G a :Escalator .  :StationG :hasFacility :Escalator_G .   # escalator only -> not step-free
+:Lift_H      a :Lift .       :StationH :hasFacility :Lift_H .
+
+# ---------------------------------------------------------------------
+# 5. Connections (stored once; the reasoner makes them two-way)
+# ---------------------------------------------------------------------
+# Metro Line 1 : A - B - C - D
+:conn_AB a :Connection ; :fromStation :StationA ; :toStation :StationB ; :onLine :MetroLine1 ; :hasStatus :Open .
+:conn_BC a :Connection ; :fromStation :StationB ; :toStation :StationC ; :onLine :MetroLine1 ; :hasStatus :Open .
+:conn_CD a :Connection ; :fromStation :StationC ; :toStation :StationD ; :onLine :MetroLine1 ; :hasStatus :Open .
+
+# Bus Line 2 : C - E - F, plus a D - F segment that is closed for works
+:conn_CE a :Connection ; :fromStation :StationC ; :toStation :StationE ; :onLine :BusLine2 ; :hasStatus :Open .
+:conn_EF a :Connection ; :fromStation :StationE ; :toStation :StationF ; :onLine :BusLine2 ; :hasStatus :Open .
+:conn_DF a :Connection ; :fromStation :StationD ; :toStation :StationF ; :onLine :BusLine2 ; :hasStatus :Closed .
+
+# Tram Line 3 : B - G - H
+:conn_BG a :Connection ; :fromStation :StationB ; :toStation :StationG ; :onLine :TramLine3 ; :hasStatus :Open .
+:conn_GH a :Connection ; :fromStation :StationG ; :toStation :StationH ; :onLine :TramLine3 ; :hasStatus :Open .

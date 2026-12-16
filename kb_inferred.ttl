@@ -1,0 +1,320 @@
+@prefix ns1: <http://example.org/transport#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+ns1:Connection a rdfs:Class ;
+    rdfs:label "Connection (one track/road segment between two stations)" .
+
+ns1:ConnectionStatus a rdfs:Class ;
+    rdfs:label "Connection status" .
+
+ns1:Facility a rdfs:Class ;
+    rdfs:label "Facility" .
+
+ns1:Station a rdfs:Class ;
+    rdfs:label "Station" .
+
+ns1:TransportLine a rdfs:Class ;
+    rdfs:label "Transport line" .
+
+ns1:TransportMode a rdfs:Class ;
+    rdfs:label "Transport mode" .
+
+ns1:accessibleLink a rdf:Property ;
+    rdfs:comment "Derived: open link where both ends are step-free." .
+
+ns1:canReach a rdf:Property ;
+    rdfs:comment "Derived: there is some journey from x to y." .
+
+ns1:canReachAccessibly a rdf:Property ;
+    rdfs:comment "Derived: a fully step-free journey from x to y exists." .
+
+ns1:conn_AB a ns1:Connection ;
+    ns1:fromStation ns1:StationA ;
+    ns1:hasStatus ns1:Open ;
+    ns1:onLine ns1:MetroLine1 ;
+    ns1:toStation ns1:StationB .
+
+ns1:conn_BC a ns1:Connection ;
+    ns1:fromStation ns1:StationB ;
+    ns1:hasStatus ns1:Open ;
+    ns1:onLine ns1:MetroLine1 ;
+    ns1:toStation ns1:StationC .
+
+ns1:conn_BG a ns1:Connection ;
+    ns1:fromStation ns1:StationB ;
+    ns1:hasStatus ns1:Open ;
+    ns1:onLine ns1:TramLine3 ;
+    ns1:toStation ns1:StationG .
+
+ns1:conn_CD a ns1:Connection ;
+    ns1:fromStation ns1:StationC ;
+    ns1:hasStatus ns1:Open ;
+    ns1:onLine ns1:MetroLine1 ;
+    ns1:toStation ns1:StationD .
+
+ns1:conn_CE a ns1:Connection ;
+    ns1:fromStation ns1:StationC ;
+    ns1:hasStatus ns1:Open ;
+    ns1:onLine ns1:BusLine2 ;
+    ns1:toStation ns1:StationE .
+
+ns1:conn_DF a ns1:Connection ;
+    ns1:fromStation ns1:StationD ;
+    ns1:hasStatus ns1:Closed ;
+    ns1:onLine ns1:BusLine2 ;
+    ns1:toStation ns1:StationF .
+
+ns1:conn_EF a ns1:Connection ;
+    ns1:fromStation ns1:StationE ;
+    ns1:hasStatus ns1:Open ;
+    ns1:onLine ns1:BusLine2 ;
+    ns1:toStation ns1:StationF .
+
+ns1:conn_GH a ns1:Connection ;
+    ns1:fromStation ns1:StationG ;
+    ns1:hasStatus ns1:Open ;
+    ns1:onLine ns1:TramLine3 ;
+    ns1:toStation ns1:StationH .
+
+ns1:directLink a rdf:Property ;
+    rdfs:comment "Derived: an open connection exists between two stations (both directions)." .
+
+ns1:fromStation a rdf:Property ;
+    rdfs:domain ns1:Connection ;
+    rdfs:range ns1:Station .
+
+ns1:hasFacility a rdf:Property ;
+    rdfs:domain ns1:Station ;
+    rdfs:range ns1:Facility .
+
+ns1:hasStatus a rdf:Property ;
+    rdfs:domain ns1:Connection ;
+    rdfs:range ns1:ConnectionStatus .
+
+ns1:onLine a rdf:Property ;
+    rdfs:domain ns1:Connection ;
+    rdfs:range ns1:TransportLine .
+
+ns1:servedBy a rdf:Property ;
+    rdfs:comment "Derived: a line stops at this station." .
+
+ns1:toStation a rdf:Property ;
+    rdfs:domain ns1:Connection ;
+    rdfs:range ns1:Station .
+
+ns1:usesMode a rdf:Property ;
+    rdfs:domain ns1:TransportLine ;
+    rdfs:range ns1:TransportMode .
+
+ns1:Bus a ns1:TransportMode ;
+    rdfs:label "Bus" .
+
+ns1:Closed a ns1:ConnectionStatus ;
+    rdfs:label "Closed" .
+
+ns1:Escalator rdfs:label "Escalator" ;
+    rdfs:subClassOf ns1:Facility .
+
+ns1:Escalator_G a ns1:Escalator .
+
+ns1:Lift_A a ns1:Lift .
+
+ns1:Lift_B a ns1:Lift .
+
+ns1:Lift_C a ns1:Lift .
+
+ns1:Lift_E a ns1:Lift .
+
+ns1:Lift_H a ns1:Lift .
+
+ns1:Metro a ns1:TransportMode ;
+    rdfs:label "Metro" .
+
+ns1:Ramp rdfs:label "Ramp" ;
+    rdfs:subClassOf ns1:StepFreeFacility .
+
+ns1:Ramp_D a ns1:Ramp .
+
+ns1:Toilet rdfs:label "Toilet" ;
+    rdfs:subClassOf ns1:Facility .
+
+ns1:Toilet_C a ns1:Toilet .
+
+ns1:Tram a ns1:TransportMode ;
+    rdfs:label "Tram" .
+
+ns1:InterchangeStation rdfs:label "Interchange station (derived)" ;
+    rdfs:subClassOf ns1:Station .
+
+ns1:StepFreeFacility rdfs:label "Step-free facility" ;
+    rdfs:subClassOf ns1:Facility .
+
+ns1:Lift rdfs:label "Lift" ;
+    rdfs:subClassOf ns1:StepFreeFacility .
+
+ns1:TramLine3 a ns1:TransportLine ;
+    rdfs:label "Tram Line 3" ;
+    ns1:usesMode ns1:Tram .
+
+ns1:AccessibleStation rdfs:label "Accessible station (derived)" ;
+    rdfs:subClassOf ns1:Station .
+
+ns1:BusLine2 a ns1:TransportLine ;
+    rdfs:label "Bus Line 2" ;
+    ns1:usesMode ns1:Bus .
+
+ns1:MetroLine1 a ns1:TransportLine ;
+    rdfs:label "Metro Line 1" ;
+    ns1:usesMode ns1:Metro .
+
+ns1:Open a ns1:ConnectionStatus ;
+    rdfs:label "Open" .
+
+ns1:StationH a ns1:AccessibleStation,
+        ns1:Station ;
+    rdfs:label "Station H" ;
+    ns1:canReach ns1:StationA,
+        ns1:StationB,
+        ns1:StationC,
+        ns1:StationD,
+        ns1:StationE,
+        ns1:StationF,
+        ns1:StationG ;
+    ns1:directLink ns1:StationG ;
+    ns1:hasFacility ns1:Lift_H ;
+    ns1:servedBy ns1:TramLine3 .
+
+ns1:StationF a ns1:Station ;
+    rdfs:label "Station F" ;
+    ns1:canReach ns1:StationA,
+        ns1:StationB,
+        ns1:StationC,
+        ns1:StationD,
+        ns1:StationE,
+        ns1:StationG,
+        ns1:StationH ;
+    ns1:directLink ns1:StationE ;
+    ns1:servedBy ns1:BusLine2 .
+
+ns1:StationG a ns1:Station ;
+    rdfs:label "Station G" ;
+    ns1:canReach ns1:StationA,
+        ns1:StationB,
+        ns1:StationC,
+        ns1:StationD,
+        ns1:StationE,
+        ns1:StationF,
+        ns1:StationH ;
+    ns1:directLink ns1:StationB,
+        ns1:StationH ;
+    ns1:hasFacility ns1:Escalator_G ;
+    ns1:servedBy ns1:TramLine3 .
+
+ns1:StationA a ns1:AccessibleStation,
+        ns1:Station ;
+    rdfs:label "Station A" ;
+    ns1:accessibleLink ns1:StationB ;
+    ns1:canReach ns1:StationB,
+        ns1:StationC,
+        ns1:StationD,
+        ns1:StationE,
+        ns1:StationF,
+        ns1:StationG,
+        ns1:StationH ;
+    ns1:canReachAccessibly ns1:StationB,
+        ns1:StationC,
+        ns1:StationD,
+        ns1:StationE ;
+    ns1:directLink ns1:StationB ;
+    ns1:hasFacility ns1:Lift_A ;
+    ns1:servedBy ns1:MetroLine1 .
+
+ns1:StationD a ns1:AccessibleStation,
+        ns1:Station ;
+    rdfs:label "Station D" ;
+    ns1:accessibleLink ns1:StationC ;
+    ns1:canReach ns1:StationA,
+        ns1:StationB,
+        ns1:StationC,
+        ns1:StationE,
+        ns1:StationF,
+        ns1:StationG,
+        ns1:StationH ;
+    ns1:canReachAccessibly ns1:StationA,
+        ns1:StationB,
+        ns1:StationC,
+        ns1:StationE ;
+    ns1:directLink ns1:StationC ;
+    ns1:hasFacility ns1:Ramp_D ;
+    ns1:servedBy ns1:MetroLine1 .
+
+ns1:StationE a ns1:AccessibleStation,
+        ns1:Station ;
+    rdfs:label "Station E" ;
+    ns1:accessibleLink ns1:StationC ;
+    ns1:canReach ns1:StationA,
+        ns1:StationB,
+        ns1:StationC,
+        ns1:StationD,
+        ns1:StationF,
+        ns1:StationG,
+        ns1:StationH ;
+    ns1:canReachAccessibly ns1:StationA,
+        ns1:StationB,
+        ns1:StationC,
+        ns1:StationD ;
+    ns1:directLink ns1:StationC,
+        ns1:StationF ;
+    ns1:hasFacility ns1:Lift_E ;
+    ns1:servedBy ns1:BusLine2 .
+
+ns1:StationB a ns1:AccessibleStation,
+        ns1:InterchangeStation,
+        ns1:Station ;
+    rdfs:label "Station B" ;
+    ns1:accessibleLink ns1:StationA,
+        ns1:StationC ;
+    ns1:canReach ns1:StationA,
+        ns1:StationC,
+        ns1:StationD,
+        ns1:StationE,
+        ns1:StationF,
+        ns1:StationG,
+        ns1:StationH ;
+    ns1:canReachAccessibly ns1:StationA,
+        ns1:StationC,
+        ns1:StationD,
+        ns1:StationE ;
+    ns1:directLink ns1:StationA,
+        ns1:StationC,
+        ns1:StationG ;
+    ns1:hasFacility ns1:Lift_B ;
+    ns1:servedBy ns1:MetroLine1,
+        ns1:TramLine3 .
+
+ns1:StationC a ns1:AccessibleStation,
+        ns1:InterchangeStation,
+        ns1:Station ;
+    rdfs:label "Station C" ;
+    ns1:accessibleLink ns1:StationB,
+        ns1:StationD,
+        ns1:StationE ;
+    ns1:canReach ns1:StationA,
+        ns1:StationB,
+        ns1:StationD,
+        ns1:StationE,
+        ns1:StationF,
+        ns1:StationG,
+        ns1:StationH ;
+    ns1:canReachAccessibly ns1:StationA,
+        ns1:StationB,
+        ns1:StationD,
+        ns1:StationE ;
+    ns1:directLink ns1:StationB,
+        ns1:StationD,
+        ns1:StationE ;
+    ns1:hasFacility ns1:Lift_C,
+        ns1:Toilet_C ;
+    ns1:servedBy ns1:BusLine2,
+        ns1:MetroLine1 .
